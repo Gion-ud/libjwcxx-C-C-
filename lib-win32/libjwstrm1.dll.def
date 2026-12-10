@@ -1,0 +1,69 @@
+EXPORTS
+    _ZN6jwstrm13create_streamEPNS_9streambufEPPNS_15text_strm_ifaceE @1
+    _ZN6jwstrm13dyn_streambuf11wrbuf_truncEy @2
+    _ZN6jwstrm13dyn_streambufC1EPKcy @3
+    _ZN6jwstrm13dyn_streambufC1Ev @4
+    _ZN6jwstrm13dyn_streambufC2EPKcy @5
+    _ZN6jwstrm13dyn_streambufC2Ev @6
+    _ZN6jwstrm13dyn_streambufD0Ev @7
+    _ZN6jwstrm13dyn_streambufD1Ev @8
+    _ZN6jwstrm13dyn_streambufD2Ev @9
+    _ZN6jwstrm13open_fdstreamEPKciPPNS_12stream_ifaceE @10
+    _ZN6jwstrm13open_fdstreamEiPPNS_12stream_ifaceE @11
+    _ZN6jwstrm13open_ifstreamEPKciPPNS_16text_istrm_ifaceE @12
+    _ZN6jwstrm13open_ifstreamEiPPNS_16text_istrm_ifaceE @13
+    _ZN6jwstrm13open_ofstreamEPKciPPNS_16text_ostrm_ifaceE @14
+    _ZN6jwstrm13open_ofstreamEiPPNS_16text_ostrm_ifaceE @15
+    _ZN6jwstrm14mmap_streambuf11wrbuf_truncEy @16
+    _ZN6jwstrm14mmap_streambufC1Eyiii @17
+    _ZN6jwstrm14mmap_streambufC2Eyiii @18
+    _ZN6jwstrm14mmap_streambufD0Ev @19
+    _ZN6jwstrm14mmap_streambufD1Ev @20
+    _ZN6jwstrm14mmap_streambufD2Ev @21
+    _ZN6jwstrm15fixed_streambuf11wrbuf_truncEy @22
+    _ZN6jwstrm15fixed_streambufC1EPKcy @23
+    _ZN6jwstrm15fixed_streambufC1EPcy @24
+    _ZN6jwstrm15fixed_streambufC1Ev @25
+    _ZN6jwstrm15fixed_streambufC2EPKcy @26
+    _ZN6jwstrm15fixed_streambufC2EPcy @27
+    _ZN6jwstrm15fixed_streambufC2Ev @28
+    _ZN6jwstrm15fixed_streambufD0Ev @29
+    _ZN6jwstrm15fixed_streambufD1Ev @30
+    _ZN6jwstrm15fixed_streambufD2Ev @31
+    _ZN6jwstrm17_g_stdin_fdstrm_pE @32 DATA
+    _ZN6jwstrm17_g_stdin_ifstrm_pE @33 DATA
+    _ZN6jwstrm17destroy_streambufEPNS_9streambufE @34
+    _ZN6jwstrm18_g_stderr_fdstrm_pE @35 DATA
+    _ZN6jwstrm18_g_stderr_ofstrm_pE @36 DATA
+    _ZN6jwstrm18_g_stdout_fdstrm_pE @37 DATA
+    _ZN6jwstrm18_g_stdout_ofstrm_pE @38 DATA
+    _ZN6jwstrm19create_input_streamEPNS_9streambufEPPNS_16text_istrm_ifaceE @39
+    _ZN6jwstrm20create_dyn_streambufEPKcy @40
+    _ZN6jwstrm20create_dyn_streambufEv @41
+    _ZN6jwstrm20create_output_streamEPNS_9streambufEPPNS_16text_ostrm_ifaceE @42
+    _ZN6jwstrm21create_mmap_streambufEyiii @43
+    _ZN6jwstrm22create_fixed_streambufEPKcy @44
+    _ZN6jwstrm22create_fixed_streambufEPcy @45
+    _ZTVN6jwstrm13dyn_streambufE @46 DATA
+    _ZTVN6jwstrm14mmap_streambufE @47 DATA
+    _ZTVN6jwstrm15fixed_streambufE @48 DATA
+    jwstrm_create_dynstrmbuf @49
+    jwstrm_create_input_stream @50
+    jwstrm_create_mmap_strmbuf @51
+    jwstrm_create_output_stream @52
+    jwstrm_create_stream @53
+    jwstrm_create_strmbuf @54
+    jwstrm_destroy_strmbuf @55
+    jwstrm_g_stderr_fdstrm_p @56 DATA
+    jwstrm_g_stderr_ofstrm_p @57 DATA
+    jwstrm_g_stdin_fdstrm_p @58 DATA
+    jwstrm_g_stdin_ifstrm_p @59 DATA
+    jwstrm_g_stdout_fdstrm_p @60 DATA
+    jwstrm_g_stdout_ofstrm_p @61 DATA
+    jwstrm_get_strmbuf_view @62
+    jwstrm_open_fdstrm @63
+    jwstrm_open_fdstrm_onfd @64
+    jwstrm_open_ifstream @65
+    jwstrm_open_ifstream_fd @66
+    jwstrm_open_ofstream @67
+    jwstrm_open_ofstream_fd @68

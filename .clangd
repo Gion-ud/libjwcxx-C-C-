@@ -1,0 +1,26 @@
+CompileFlags:
+    Compiler: C:/msys64/ucrt64/bin/gcc.exe
+    Add:
+        #- -std=c++11
+        #- -std=c11
+        - -Wall
+        - -Wextra
+        - -fno-exceptions
+        - -fno-rtti
+        - -fno-strict-aliasing
+        - -Iinclude
+        - -Isrc
+        - -IC:/msys64/ucrt64/include
+        - -IC:/msys64/ucrt64/include/c++/15.2.0
+        - -IC:/John_Wood/DevTools/etl/etl-20.49.0/include
+        - -Llib
+        - -lstdc++
+        - -lgcc
+        - -lgcc_s
+        - -D_DEBUG
+        - --target=x86_64-w64-windows-gnu
+        #- -x c++
+
+Completion:
+    HeaderInsertion: Never
+
