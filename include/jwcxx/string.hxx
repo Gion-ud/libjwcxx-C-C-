@@ -19,14 +19,7 @@ protected:
     ~_string_base() = default;
 private:
     bool _append_impl(const jwcxx::buffer_view &bv_r) noexcept {
-        if (!bv_r.length()) return true;
-        m_bufp->popc();
-        if (!m_bufp->append(bv_r)) {
-            m_bufp->putc('\0');
-            return false;
-        }
-        m_bufp->putc('\0');
-        return true;
+        return m_bufp->append(bv_r);
     }
 public:
     buffer *getbuf() noexcept { return m_bufp; }
@@ -34,23 +27,20 @@ public:
 
     const char *data() const noexcept { return m_bufp->data(); }
     char *data() noexcept { return m_bufp->data(); }
-    const char *get_cstr() const noexcept { return m_bufp->data(); }
+    const char *get_cstr() noexcept {
+        if (!m_bufp->putc('\0')) return nullptr;
+        m_bufp->popc();
+        return m_bufp->data();
+    }
 
-    size_t length() const noexcept {
-        return (m_bufp->length()) ? m_bufp->length() - 1 : 0UL;
-    }
-    size_t capacity() const noexcept {
-        return (m_bufp->capacity()) ? m_bufp->capacity() - 1 : 0UL;
-    }
+    size_t length() const noexcept { return m_bufp->length(); }
+    size_t capacity() const noexcept { return m_bufp->capacity(); }
 
     bool reserve(size_t size) noexcept {
         return m_bufp->reserve(size + 1);
     }
     bool truncate(size_t length) noexcept {
-        if (!m_bufp->truncate(length + 1)) return false;
-        m_bufp->popc();
-        m_bufp->putc('\0');
-        return true;
+        return m_bufp->truncate(length);
     }
 
     bool append(const buffer_view &bv_r) noexcept {
@@ -63,7 +53,7 @@ public:
         return this->_append_impl(string_view(cstr));
     }
     bool append(const _string_base &str_r) noexcept {
-        return this->_append_impl(string_view(str_r.get_cstr()));
+        return this->_append_impl(string_view(str_r.data(), str_r.length()));
     }
 
     bool append_bulk(const std::initializer_list<const char *> &cstr_list_ref, const char *delim_cstr = "") noexcept {
@@ -93,29 +83,11 @@ public:
     jw_char *end() noexcept { return this->data() + this->length(); }
     const jw_char *end() const noexcept { return this->data() + this->length(); }
 
-    bool putc(int ch) noexcept {
-        m_bufp->popc();
-        m_bufp->putc(ch);
-        if (!m_bufp->putc('\0')) {
-            m_bufp->popc();
-            m_bufp->putc('\0');
-            return false;
-        }
-        return true;
-    }
-
-    int popc() noexcept {
-        m_bufp->popc();
-        int ch = m_bufp->popc();
-        m_bufp->putc('\0');
-        return ch;
-    }
+    bool putc(int ch) noexcept { return m_bufp->putc(ch); }
+    int popc() noexcept { return m_bufp->popc(); }
 
     string_view get_view() const noexcept { return buffer_view(this->data(), this->length()); }
-    void reset() noexcept {
-        m_bufp->reset();
-        m_bufp->putc('\0');
-    }
+    void reset() noexcept { m_bufp->reset(); }
 
     int _append_vprintf(const char *fmt, va_list args) noexcept {
         va_list _args;
@@ -125,9 +97,10 @@ public:
         if (len < 0) return len;
     
         jw_uoff_t dest_off = this->length();
-        jw_size_t new_bufsz = dest_off + len + 1;
-        if (!m_bufp->truncate(new_bufsz)) return -1;
+        jw_size_t new_buflen = dest_off + len;
+        if (!m_bufp->truncate(new_buflen + 1)) return -1;
         int ret = vsnprintf(this->begin() + dest_off, len + 1, fmt, args);
+        m_bufp->popc();
         return ret;
     }
 

@@ -15,6 +15,3 @@
 #define jw_pair_type(T1, T2) _JW_UNNAMED_PAIR_TYPE(T1, T2)
 
 
-
-
-

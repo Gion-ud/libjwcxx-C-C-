@@ -2,7 +2,6 @@
 #include <jw/types.h>
 #include <jw/fnv1a_hash.h>
 #include <string.h>
-#include <new>
 #include <iostream>
 #include <jwcxx/bufview.hxx>
 
@@ -10,11 +9,12 @@ namespace jwcxx {
     constexpr const auto hash32 = jw_fnv1a_hash32;
     template<size_t N>
     struct string_literal {
+        static_assert(N > 0, "");
     private:
         const char *m_data;
     public:
         constexpr string_literal(const char (&cstr_ref)[N]) noexcept 
-            : m_data{cstr_ref}
+            : m_data{ cstr_ref }
         {  
         }
         constexpr size_t length() const noexcept {
@@ -39,19 +39,18 @@ namespace jwcxx {
             buffer_view(
                 static_cast<const char*>(cstr),
                 (cstr) ? strlen(cstr) : 0UL
-            )
-        {}
+            ) {}
+    
         string_view(const void *data, size_t length) noexcept :
-            buffer_view(static_cast<const char*>(data), length)
-        {}
-        template<size_t N>
-        string_view(const string_literal<N> &strlit_r) noexcept :
-            buffer_view(strlit_r.data(), strlit_r.length())
+            buffer_view(static_cast<const char*>(data), length) {}
+
+        template<size_t _N>
+        string_view(const char (&cstr_r)[_N]) noexcept :
+            buffer_view(cstr_r, _N - 1)
         {
+            static_assert(_N > 0, "");   
         }
-        void set(const char *cstr) noexcept {
-            ::new (this) string_view(cstr);
-        }
+
         const char *data() const noexcept {
             return reinterpret_cast<const char*>(this->buffer_view::data());
         }

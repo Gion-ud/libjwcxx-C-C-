@@ -9,6 +9,7 @@ CompileFlags:
         - -fno-rtti
         - -fno-strict-aliasing
         - -Iinclude
+        - -Iinclude-win32
         - -Isrc
         - -IC:/msys64/ucrt64/include
         - -IC:/msys64/ucrt64/include/c++/15.2.0

@@ -142,10 +142,8 @@ struct _jw_list_link_t {
 #if defined(_WIN32)
     #if defined(JW_BUILD_DLL)
         #define JW_EXPORT __attribute__((dllexport))
-    #elif defined(JW_IMPORT_DLL)
-        #define JW_EXPORT __attribute__((dllimport))
     #else
-        #define JW_EXPORT
+        #define JW_EXPORT __attribute__((dllimport))
     #endif
 #elif defined(__GNUC__)
     #define JW_EXPORT __attribute__((visibility("default")))
@@ -158,5 +156,16 @@ struct _jw_list_link_t {
 #else
 #define JW_NOEXCEPT
 #endif
+
+#ifdef __cplusplus
+    #if __cplusplus < 201103L
+        #define nullptr NULL
+    #endif
+#else
+    #if defined(__STDC_VERSION__) && __STDC_VERSION__ < 202311L
+        #define nullptr NULL
+    #endif
+#endif
+
 
 

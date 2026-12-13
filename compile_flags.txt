@@ -1,9 +1,7 @@
--Ijwcxx/include
--Ijwcxx/include-win32
--Ijwcxx/src
+-Iinclude
+-Iinclude-win32
+-Isrc
 
 -IC:/msys64/ucrt64/include
 -IC:/msys64/ucrt64/include/c++/15.2.0
 
--DJWSTRM_BUILD_DLL
-#-DJWSTRM_PURE_INTERFACE

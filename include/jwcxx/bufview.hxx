@@ -8,14 +8,11 @@ struct buffer_view : public jw_buffer_view {
 public:
     buffer_view() noexcept : jw_buffer_view{} {}
     buffer_view(const void *data, jw_size_t length) noexcept :
-        jw_buffer_view{static_cast<const jw_byte*>(data), length}
-    {}
+        jw_buffer_view{ static_cast<const jw_byte*>(data), length } {}
+
     buffer_view(const buffer_view &bv_r) noexcept :
-        jw_buffer_view{
-            bv_r.data(),
-            bv_r.length()
-        }
-    {}
+        jw_buffer_view{ bv_r.data(), bv_r.length() } {}
+
     const jw_byte *data() const noexcept {
         return bv_data;
     }

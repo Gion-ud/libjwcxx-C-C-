@@ -1,28 +1,29 @@
 #pragma once
 #include <jw/types.h>
 
-typedef struct jw_splt_t {
+typedef struct _jw_splitter_t {
     const char     *s_buf_cur;
     const char     *s_buf_end;
     unsigned char  *s_is_delim_ch_arr;
-} jw_splt_t;
-
-typedef jw_strview_t jw_splt_token_t;
+} jw_splitter_t;
 
 extern int jw_splt_init(
-    jw_splt_t      *splt_p,
-    jw_strview_t   *strview_p,
+    jw_splitter_t  *splt_p,
+    const char     *strp,
+    jw_size_t       len,
     const char     *delim_arr_cstr
 );
 
-extern jw_splt_token_t *jw_splt_next_token(
-    jw_splt_t          *splt_p,
-    jw_splt_token_t    *out_tok_p
+extern const char *jw_splt_next_token(
+    jw_splitter_t  *splt_p,
+    const char    **out_tok_pp,
+    jw_size_t      *out_toklen_p
 );
 
 extern int jw_count_str_delim(
-    const jw_strview_t *strview_p,
-    int                 delim_ch
+    const char *strp,
+    jw_size_t   len,
+    int         delim_ch
 );
 
 //#define _JW_SPLT_IMPL
@@ -34,15 +35,16 @@ extern int jw_count_str_delim(
 static unsigned char _jw_splt_is_delim_ch_arr[256];
 
 inline int jw_splt_init(
-    jw_splt_t      *splt_p,
-    jw_strview_t   *strview_p,
+    jw_splitter_t  *splt_p,
+    const char     *strp,
+    jw_size_t       len,
     const char     *delim_arr_cstr
 ) {
-    if (!splt_p || !strview_p || !delim_arr_cstr)
+    if (!splt_p || !strp || !len || !delim_arr_cstr)
         return -1;
 
-    splt_p->s_buf_cur           = strview_p->sv_data;
-    splt_p->s_buf_end           = strview_p->sv_data + strview_p->sv_length;
+    splt_p->s_buf_cur           = strp;
+    splt_p->s_buf_end           = strp + len;
     splt_p->s_is_delim_ch_arr   = _jw_splt_is_delim_ch_arr;
 
     size_t delim_cnt = strlen(delim_arr_cstr);
@@ -56,13 +58,14 @@ inline int jw_splt_init(
 }
 
 inline int jw_count_str_delim(
-    const jw_strview_t *strview_p,
-    int                 delim_ch
+    const char *strp,
+    jw_size_t   len,
+    int         delim_ch
 ) {
-    if (!strview_p) return -1;
+    if (!strp) return -1;
 
-    const char *cur_p = strview_p->sv_data;
-    const char *end_p = cur_p + strview_p->sv_length;
+    const char *cur_p = strp;
+    const char *end_p = cur_p + len;
 
     int delimc = 0;
     while (cur_p != end_p) {
@@ -75,20 +78,21 @@ inline int jw_count_str_delim(
     return delimc;
 } 
 
-inline jw_splt_token_t *jw_splt_next_token(
-    jw_splt_t          *splt_p,
-    jw_splt_token_t    *out_tok_p
+inline const char *jw_splt_next_token(
+    jw_splitter_t  *splt_p,
+    const char    **out_tok_pp,
+    jw_size_t      *out_toklen_p
 ) {
     if (
-        !splt_p || !out_tok_p ||
+        !splt_p || !out_tok_pp || !out_toklen_p ||
         splt_p->s_buf_cur == splt_p->s_buf_end
     ) return NULL;
 
     assert(splt_p->s_buf_cur);
     assert(splt_p->s_buf_cur <= splt_p->s_buf_end);
 
-    out_tok_p->sv_data      = splt_p->s_buf_cur;
-    out_tok_p->sv_length    = 0UL;
+    *out_tok_pp     = splt_p->s_buf_cur;
+    *out_toklen_p   = 0UL;
 
     while (
         splt_p->s_buf_cur != splt_p->s_buf_end &&
@@ -96,10 +100,10 @@ inline jw_splt_token_t *jw_splt_next_token(
     )
         ++splt_p->s_buf_cur;
 
-    out_tok_p->sv_length = splt_p->s_buf_cur - out_tok_p->sv_data;
+    *out_toklen_p = splt_p->s_buf_cur - *out_tok_pp;
 
     if (splt_p->s_buf_cur != splt_p->s_buf_end) ++splt_p->s_buf_cur;
 
-    return out_tok_p;
+    return *out_tok_pp;
 } 
 #endif // _JW_SPLITTER_IMPL

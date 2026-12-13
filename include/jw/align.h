@@ -16,9 +16,6 @@
 #define JW_ALIGNED(alignsz) __attribute__((__aligned__(alignsz)))
 #define JW_ALIGNOF(Type) __alignof__(Type)
 
-
-
-
 #include <stdint.h>
 #include <stdalign.h>
 
