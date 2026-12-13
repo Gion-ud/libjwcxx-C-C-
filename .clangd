@@ -13,7 +13,6 @@ CompileFlags:
         - -Isrc
         - -IC:/msys64/ucrt64/include
         - -IC:/msys64/ucrt64/include/c++/15.2.0
-        - -IC:/John_Wood/DevTools/etl/etl-20.49.0/include
         - -Llib
         - -lstdc++
         - -lgcc
@@ -21,6 +20,9 @@ CompileFlags:
         - -D_DEBUG
         - --target=x86_64-w64-windows-gnu
         #- -x c++
+
+InlayHints:
+    ParameterNames: No
 
 Completion:
     HeaderInsertion: Never
