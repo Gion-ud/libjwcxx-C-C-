@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <utility>
 #include <jwcxx/allocator.hxx>
+#include <jwcxx/array.hxx>
 #include <algorithm>
 #include <string.h>
 #include <jw/panic.h>
@@ -177,7 +178,11 @@ private:
 
 public:
     fixed_vector(_Ty *arrp, size_t arrsz) noexcept :
-        m_data(arrp), m_length(0UL), m_capacity(arrsz) {}
+        m_data(arrp), m_capacity(arrsz) {}
+
+    template<size_t _N>
+    fixed_vector(array<_Ty, _N> &arr_ref) noexcept :
+        m_data(arr_ref), m_capacity(_N) {}
 
     ~fixed_vector() noexcept {
         if (!m_data) return;

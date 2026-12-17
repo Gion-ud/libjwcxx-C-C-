@@ -4,7 +4,7 @@
 #include <jw/align.h>
 #include <jw/panic.h>
 
-int jwkv_hidx_init(
+JW_EXPORT int jwkv_hidx_init(
     jwkv_hash_index    *hidx_p,
     size_t              bucketc,
     jwkv_hash32_fn      hash32_fn
@@ -36,7 +36,7 @@ fail:
     return -1;
 }
 
-void jwkv_hidx_cleanup(jwkv_hash_index *hidx_p) {
+JW_EXPORT void jwkv_hidx_cleanup(jwkv_hash_index *hidx_p) {
     JW_PANIC_IF(!hidx_p);
     free(hidx_p->ht_bucket_arr);
     if (hidx_p->ht_mutex_is_init)
@@ -45,11 +45,11 @@ void jwkv_hidx_cleanup(jwkv_hash_index *hidx_p) {
     memset(hidx_p, 0, sizeof(*hidx_p));
 }
 
-void jwkv_hidx_lock(jwkv_hash_index *hidx_p) {
+JW_EXPORT void jwkv_hidx_lock(jwkv_hash_index *hidx_p) {
     JW_PANIC_IF(!hidx_p);
     pthread_mutex_lock(&hidx_p->ht_mutex);
 }
-void jwkv_hidx_unlock(jwkv_hash_index *hidx_p) {
+JW_EXPORT void jwkv_hidx_unlock(jwkv_hash_index *hidx_p) {
     JW_PANIC_IF(!hidx_p);
     pthread_mutex_unlock(&hidx_p->ht_mutex);
 }

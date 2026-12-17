@@ -7,9 +7,9 @@ int jwtree_bst_init(
     jwtree_compare_fn   cmp
 ) {
     if (!bstp || !cmp) return -1;
-    bstp->bt_root_p     = NULL;
-    bstp->bt_min_p      = NULL;
-    bstp->bt_max_p      = NULL;
+    bstp->bt_root_p     = nullptr;
+    bstp->bt_min_p      = nullptr;
+    bstp->bt_max_p      = nullptr;
     bstp->bt_compare    = cmp;
 
     return 0;
@@ -22,19 +22,18 @@ void jwtree_bst_cleanup(jwtree_bst_t *bstp) {
 
 static jwtree_bst_link_t *
 _jwtree_bst_find_insert_parent(
-    jwtree_bst_t       *bstp,
+    const jwtree_bst_t *bstp,
     const void         *data,
-    jwtree_bst_node_t **out_target_pp
+    jwtree_bst_link_t **out_target_pp
 ) {
-    if (!bstp) return NULL;
-    if (out_target_pp) *out_target_pp = NULL;
+    if (!bstp) return nullptr;
+    if (out_target_pp) *out_target_pp = nullptr;
     jwtree_bst_link_t *curr_p = bstp->bt_root_p;
-    jwtree_bst_link_t *parent_p = NULL;
+    jwtree_bst_link_t *parent_p = nullptr;
 
     while (curr_p) {
         parent_p = curr_p;
-        const void *curr_data =
-            jw_container_of(curr_p, jwtree_bst_node_t, bn_link)->bn_data;
+        const void *curr_data = jwtree_bst_get_data_from_link(curr_p);
 
         int cmp_res = bstp->bt_compare(data, curr_data);
         if (cmp_res < 0) {
@@ -43,7 +42,7 @@ _jwtree_bst_find_insert_parent(
             curr_p = curr_p->bl_right_p;
         } else {
             if (out_target_pp)
-                *out_target_pp = jw_container_of(parent_p, jwtree_bst_node_t, bn_link);
+                *out_target_pp = parent_p;
 
             break;
         }
@@ -51,72 +50,68 @@ _jwtree_bst_find_insert_parent(
     return parent_p;
 }
 
-jwtree_bst_node_t *jwtree_bst_link_node(
+jwtree_bst_link_t *jwtree_bst_link_node(
     jwtree_bst_t       *bstp,
-    const void         *data,
-    jwtree_bst_node_t  *node_p
+    jwtree_bst_link_t  *node_p
 ) {
-    if (!bstp || !node_p) return NULL;
-    jwtree_bst_link_t *parent_p = NULL;
-    jwtree_bst_node_t *target_p = NULL;
-    parent_p = _jwtree_bst_find_insert_parent(bstp, data, &target_p);
+    if (!bstp || !node_p) return nullptr;
+    jwtree_bst_link_t *parent_p = nullptr;
+    jwtree_bst_link_t *target_p = nullptr;
+
+    parent_p = _jwtree_bst_find_insert_parent(bstp, node_p + 1, &target_p);
     if (target_p) return target_p;
 
-    node_p->bn_data = data;
-    jwtree_bst_link_t *nodeln_p = &node_p->bn_link;
-    nodeln_p->bl_parent_p   = NULL;
-    nodeln_p->bl_left_p     = NULL;
-    nodeln_p->bl_right_p    = NULL;
+    node_p->bl_parent_p   = nullptr;
+    node_p->bl_left_p     = nullptr;
+    node_p->bl_right_p    = nullptr;
 
     if (!parent_p) {
-        bstp->bt_root_p = &node_p->bn_link;
-        bstp->bt_min_p  = &node_p->bn_link;
-        bstp->bt_max_p  = &node_p->bn_link;
+        bstp->bt_root_p = node_p;
+        bstp->bt_min_p  = node_p;
+        bstp->bt_max_p  = node_p;
 
         return node_p;
     }
-    const void *parent_data =
-        jw_container_of(parent_p, jwtree_bst_node_t, bn_link)->bn_data;
+    const void *parent_data = jwtree_bst_get_data_from_link(parent_p);
 
-    int cmp_res = bstp->bt_compare(data, parent_data);
+    int cmp_res = bstp->bt_compare(node_p + 1, parent_data);
     if (cmp_res < 0) {
-        parent_p->bl_left_p = &node_p->bn_link;
-        if (bstp->bt_min_p == parent_p) bstp->bt_min_p = &node_p->bn_link;
+        parent_p->bl_left_p = node_p;
+        if (bstp->bt_min_p == parent_p) bstp->bt_min_p = node_p;
     } else {
-        parent_p->bl_right_p = &node_p->bn_link;
-        if (bstp->bt_max_p == parent_p) bstp->bt_max_p = &node_p->bn_link;
+        parent_p->bl_right_p = node_p;
+        if (bstp->bt_max_p == parent_p) bstp->bt_max_p = node_p;
     }
-    nodeln_p->bl_parent_p = parent_p;
+    node_p->bl_parent_p = parent_p;
 
     return node_p;
 }
 
 
-jwtree_bst_node_t *jwtree_bst_find(
+jwtree_bst_link_t *jwtree_bst_find(
     const jwtree_bst_t *bstp,
     const void         *data
 ) {
-    if (!bstp) return NULL;
+    if (!bstp) return nullptr;
 
-    jwtree_bst_link_t *nodeln_p = bstp->bt_root_p;
-    while (nodeln_p) {
-        jwtree_bst_node_t *node_p = JWTREE_BST_LINK_TO_NODE(nodeln_p);
-        int cmp_res = bstp->bt_compare(data, node_p->bn_data);
+    jwtree_bst_link_t *node_p = bstp->bt_root_p;
+    while (node_p) {
+        int cmp_res = bstp->bt_compare(data, node_p + 1);
         if (cmp_res < 0) {
-            nodeln_p = nodeln_p->bl_left_p;
+            node_p = node_p->bl_left_p;
         } else if (cmp_res > 0) {
-            nodeln_p = nodeln_p->bl_right_p;
+            node_p = node_p->bl_right_p;
         } else {
             return node_p;
         }
     }
 
-    return NULL;
+    return nullptr;
 }
 
 
 jwtree_bst_link_t *jwtree_bst_nodeln_next(jwtree_bst_link_t *node_lnp) {
-    if (!node_lnp) return NULL;
+    if (!node_lnp) return nullptr;
 
     jwtree_bst_link_t *curr_lnp = node_lnp;
     if (node_lnp->bl_right_p) {
@@ -136,8 +131,8 @@ jwtree_bst_link_t *jwtree_bst_nodeln_next(jwtree_bst_link_t *node_lnp) {
     return curr_lnp;
 }
 
-jwtree_bst_link_t *jwtree_bst_nodeln_prev(jwtree_bst_link_t *node_lnp) {
-    if (!node_lnp) return NULL;
+jwtree_bst_link_t *jwtree_bst_node_prev(jwtree_bst_link_t *node_lnp) {
+    if (!node_lnp) return nullptr;
 
     jwtree_bst_link_t *curr_lnp = node_lnp;
     if (node_lnp->bl_left_p) {
@@ -157,30 +152,31 @@ jwtree_bst_link_t *jwtree_bst_nodeln_prev(jwtree_bst_link_t *node_lnp) {
     return curr_lnp;
 }
 
+/*
 int jwtree_bst_unlink_node(
     jwtree_bst_t       *bstp,
-    jwtree_bst_node_t  *node_p
+    jwtree_bst_link_t  *node_p
 ) {
     if (!bstp || !node_p) return -1;
-    jwtree_bst_link_t *node_lnp = &node_p->bn_link;
+    jwtree_bst_link_t *node_lnp = node_p;
 
     if (node_lnp == bstp->bt_min_p) {
         bstp->bt_min_p = jwtree_bst_nodeln_next(node_lnp);
     }
 
     if (node_lnp == bstp->bt_max_p) {
-        bstp->bt_min_p = jwtree_bst_nodeln_prev(node_lnp);
+        bstp->bt_max_p = jwtree_bst_node_prev(node_lnp);
     }
 
     if (node_lnp == bstp->bt_root_p) {
         if (node_lnp->bl_left_p) {
             bstp->bt_root_p = node_lnp->bl_left_p;
-            bstp->bt_root_p->bl_parent_p = NULL;
+            bstp->bt_root_p->bl_parent_p = nullptr;
         } else if (node_lnp->bl_right_p) {
             bstp->bt_root_p = node_lnp->bl_right_p;
-            bstp->bt_root_p->bl_parent_p = NULL;
+            bstp->bt_root_p->bl_parent_p = nullptr;
         } else {
-            bstp->bt_root_p = NULL;
+            bstp->bt_root_p = nullptr;
         }
     } else {
         jwtree_bst_link_t *child_lnp = (node_lnp->bl_left_p)
@@ -197,43 +193,42 @@ int jwtree_bst_unlink_node(
         }
     }
 
-    node_lnp->bl_parent_p   = NULL;
-    node_lnp->bl_left_p     = NULL;
-    node_lnp->bl_right_p    = NULL;
+    node_lnp->bl_parent_p   = nullptr;
+    node_lnp->bl_left_p     = nullptr;
+    node_lnp->bl_right_p    = nullptr;
 
     return 0;
 }
+*/
 
-jwtree_bst_link_t *jwtree_bst_first_nodeln(jwtree_bst_t *bstp) {
-    return (!bstp) ? NULL : bstp->bt_min_p;
+jwtree_bst_link_t *jwtree_bst_first_nodeln(const jwtree_bst_t *bstp) {
+    return (!bstp) ? nullptr : bstp->bt_min_p;
 }
-jwtree_bst_link_t *jwtree_bst_last_nodeln(jwtree_bst_t *bstp) {
-    return (!bstp) ? NULL : bstp->bt_max_p;
-}
-
-jwtree_bst_node_t *jwtree_bst_lower_bound(
-    jwtree_bst_t   *bstp,
-    void           *data
-) {
-    if (!bstp) return NULL;
-    jwtree_bst_node_t *node_p = NULL;
-    _jwtree_bst_find_insert_parent(bstp, data, &node_p);
-    return node_p;
+jwtree_bst_link_t *jwtree_bst_last_nodeln(const jwtree_bst_t *bstp) {
+    return (!bstp) ? nullptr : bstp->bt_max_p;
 }
 
-jwtree_bst_node_t *jwtree_bst_upper_bound(
-    jwtree_bst_t   *bstp,
-    void           *data
-) {
-    if (!bstp) return NULL;
-    jwtree_bst_node_t *node_p = NULL;
-    jwtree_bst_link_t *ln_p = _jwtree_bst_find_insert_parent(bstp, data, &node_p);
-    if (!ln_p) return NULL;
-    int cmp_res = bstp->bt_compare(node_p->bn_data, data);
-    return (cmp_res > 0) ? node_p :
-        JWTREE_BST_LINK_TO_NODE(jwtree_bst_nodeln_next(ln_p));
+jwtree_bst_link_t *jwtree_bst_lower_bound(const jwtree_bst_t *bstp, const void *data) {
+    if (!bstp) return nullptr;
+    jwtree_bst_link_t *target_np = nullptr;
+    auto parent_np = _jwtree_bst_find_insert_parent(bstp, data, &target_np);
+    if (target_np) return target_np;
+    if (!parent_np) return nullptr;
+
+    int res = bstp->bt_compare(data, jwtree_bst_get_data_from_link(parent_np));
+    return (res < 0) ? parent_np : jwtree_bst_nodeln_next(parent_np);
 }
 
+jwtree_bst_link_t *jwtree_bst_upper_bound(const jwtree_bst_t *bstp, const void *data) {
+    if (!bstp) return nullptr;
+    jwtree_bst_link_t *target_np = nullptr;
+    auto parent_np = _jwtree_bst_find_insert_parent(bstp, data, &target_np);
+    if (target_np) return jwtree_bst_nodeln_next(target_np);
+    if (!parent_np) return nullptr;
+
+    int res = bstp->bt_compare(data, jwtree_bst_get_data_from_link(parent_np));
+    return (res < 0) ? parent_np : jwtree_bst_nodeln_next(parent_np);
+}
 
 
 #include <jw/fixed_vector.h>
@@ -247,7 +242,7 @@ static void _jwtree_bst_build_from_sorted_lnparr_recursive(
     jwtree_bst_link_t **out_root_lnpp
 ) {
     if (arr_begin_lnpp >= arr_end_lnpp) {
-        if (out_root_lnpp) *out_root_lnpp = NULL;
+        if (out_root_lnpp) *out_root_lnpp = nullptr;
         return;
     }
 
@@ -299,15 +294,15 @@ int jwtree_bst_rebuild(
         it != jw_fixed_vector_end(nlnpv);
         ++it
     ) {
-        (*it)->bl_parent_p    = NULL;
-        (*it)->bl_left_p      = NULL;
-        (*it)->bl_right_p     = NULL;
+        (*it)->bl_parent_p    = nullptr;
+        (*it)->bl_left_p      = nullptr;
+        (*it)->bl_right_p     = nullptr;
     }
 
     _jwtree_bst_build_from_sorted_lnparr_recursive(
         jw_fixed_vector_begin(nlnpv),
         jw_fixed_vector_end(nlnpv),
-        NULL,
+        nullptr,
         &bstp->bt_root_p
     );
     bstp->bt_min_p = jw_fixed_vector_front(nlnpv);

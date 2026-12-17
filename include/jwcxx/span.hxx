@@ -10,7 +10,7 @@
 namespace jwcxx {
 using byte_t = unsigned char;
 
-template<typename _Type, size_t _Size = 0UL>
+template<typename _Type>
 struct span {
 private:
     _Type      *m_ptr   = nullptr;
@@ -19,12 +19,13 @@ public:
     using _It = _Type *;
 
     span() noexcept = default;
+    template<jw_size_t _Size>
     span(_Type (&c_arr)[_Size]) noexcept : m_ptr(c_arr), m_count(_Size) {}
     span(_Type *ptr, size_t count) noexcept : m_ptr(ptr), m_count(count) {}
     span(_It _begin, _It _end) noexcept : m_ptr(_begin), m_count((jw_size_t)(_end - _begin)) {}
 
-    _Type *data() noexcept { return m_ptr; }
-    const _Type *data() const noexcept { return m_ptr; }
+    _Type *data() const noexcept { return m_ptr; }
+//  const _Type *data() const noexcept { return m_ptr; }
     jw_size_t length() const noexcept { return m_count; }
 
     _It begin() noexcept { return this->data(); }
@@ -49,14 +50,14 @@ public:
     }
 };
 
-template<typename _Type, size_t _Size = 0UL>
+template<typename _Type>
 inline auto make_span(_Type *ptr, size_t cnt) noexcept {
-    return span<_Type, _Size>(ptr, cnt);
+    return span<_Type>(ptr, cnt);
 }
 
 template<typename _Type, size_t _Size = 0UL>
 inline auto make_span(_Type (&c_arr)[_Size]) noexcept {
-    return span<_Type, _Size>(c_arr);
+    return span<_Type>(c_arr);
 }
 
 

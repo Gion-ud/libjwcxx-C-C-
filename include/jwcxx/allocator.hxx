@@ -19,11 +19,9 @@ struct allocator {
 
     value_type *allocate(size_t count) noexcept {
         if (count > SIZE_MAX / sizeof(value_type)) return nullptr;
-        return static_cast<value_type*>(this->operator new(sizeof(value_type) * count));
+        return static_cast<value_type*>(operator new(sizeof(value_type) * count));
     }
     void deallocate(value_type *ptr, size_t) noexcept { this->operator delete(ptr); }
-    void *malloc(size_t size) noexcept { return this->operator new(size); }
-    void free(void *ptr) noexcept { return this->operator delete(ptr); }
 };
 
 template<typename _Ty, typename _Uy>

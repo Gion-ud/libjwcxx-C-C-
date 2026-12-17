@@ -26,7 +26,7 @@ int _format_to_impl(
 ) noexcept {
     if (!dest_bufp) return -1;
 
-    const size_t fmt_len = fmt::formatted_size(fmt, JWFMT_ARGS(args_rr));
+    size_t fmt_len = fmt::formatted_size(fmt, JWFMT_ARGS(args_rr));
     jw_uoff_t off = dest_bufp->length();
 
     if (!dest_bufp->truncate(off + fmt_len)) return -1;
@@ -61,7 +61,7 @@ int format_to(
 
 #if _JWFMT_HAS_LIBJWSTRM
 template<typename _JwStrm, typename... _Args>
-int _print_impl(
+inline int _print_impl(
     _JwStrm            *osp,    
     fmt::string_view    fmt,
     _Args             &&...args_rr
@@ -76,7 +76,7 @@ int _print_impl(
 }
 
 template<typename _JwStrm, typename... _Args>
-int _println_impl(
+inline int _println_impl(
     _JwStrm            *osp,    
     fmt::string_view    fmt,
     _Args             &&...args_rr
@@ -91,45 +91,38 @@ int _println_impl(
     jw_size_t nwritten = 0UL;
     if (osp->write(s_buf.data(), s_buf.length(), &nwritten)) return -1;
 
-    return (osp->putc('\n') < 0) ? (int)nwritten : (int)nwritten + 1;
+    jw_size_t nwritten1 = 0UL;
+    return (osp->write("\n", 1, &nwritten1)) ? -1 : (int)nwritten + nwritten1;
 }
+#endif
 
 template<typename... _Args>
-int print(
+inline void print(
     fmt::format_string<_Args...>    fmt,
     _Args                         &&...args_rr
 ) noexcept {
-    return _print_impl(jwstrm::cout, fmt, JWFMT_ARGS(args_rr));
-}
-
-template<typename... _Args>
-int println(
-    fmt::format_string<_Args...>    fmt,
-    _Args                         &&...args_rr
-) noexcept {
-    return _println_impl(jwstrm::cout, fmt, JWFMT_ARGS(args_rr));
-}
+#if _JWFMT_HAS_LIBJWSTRM
+    _print_impl(jwstrm::cout, fmt, JWFMT_ARGS(args_rr));
 #else // _JWFMT_HAS_LIBJWSTRM
-template<typename... _Args>
-void print(
-    fmt::format_string<_Args...>    fmt,
-    _Args                         &&...args_rr
-) noexcept {
     fmt::print(stdout, fmt, JWFMT_ARGS(args_rr));
+#endif // _JWFMT_HAS_LIBJWSTRM
 }
 
 template<typename... _Args>
-void println(
+inline void println(
     fmt::format_string<_Args...>    fmt,
     _Args                         &&...args_rr
 ) noexcept {
+#if _JWFMT_HAS_LIBJWSTRM
+    _println_impl(jwstrm::cout, fmt, JWFMT_ARGS(args_rr));
+#else // _JWFMT_HAS_LIBJWSTRM
     fmt::println(stdout, fmt, JWFMT_ARGS(args_rr));
-}
 #endif // _JWFMT_HAS_LIBJWSTRM
+}
 
 #if _JWFMT_HAS_LIBJWSTRM
 template<typename _JWSTRM, typename... _Args>
-int strm_print(
+inline int strm_print(
     _JWSTRM                        *ostrm_p,
     fmt::format_string<_Args...>    fmt,
     _Args                         &&...args_rr
@@ -138,7 +131,7 @@ int strm_print(
 }
 
 template<typename _JWSTRM, typename... _Args>
-int strm_println(
+inline int strm_println(
     _JWSTRM                        *ostrm_p,
     fmt::format_string<_Args...>    fmt,
     _Args                         &&...args_rr
@@ -147,22 +140,28 @@ int strm_println(
 }
 #endif // _JWFMT_HAS_LIBJWSTRM
 
-template<typename... _Args>
-int cfile_print(
-    FILE                           *ostrm_p,
-    fmt::format_string<_Args...>    fmt,
-    _Args                         &&...args_rr
-) noexcept {
-    return fmt::print(ostrm_p, fmt, JWFMT_ARGS(args_rr));
+inline void flush() noexcept {
+#if _JWFMT_HAS_LIBJWSTRM
+    _println_impl(jwstrm::cout, fmt, JWFMT_ARGS(args_rr));
+#endif // _JWFMT_HAS_LIBJWSTRM
 }
 
 template<typename... _Args>
-int cfile_println(
+inline void cfile_print(
     FILE                           *ostrm_p,
     fmt::format_string<_Args...>    fmt,
     _Args                         &&...args_rr
 ) noexcept {
-    return fmt::println(ostrm_p, fmt, JWFMT_ARGS(args_rr));
+    fmt::print(ostrm_p, fmt, JWFMT_ARGS(args_rr));
+}
+
+template<typename... _Args>
+inline void cfile_println(
+    FILE                           *ostrm_p,
+    fmt::format_string<_Args...>    fmt,
+    _Args                         &&...args_rr
+) noexcept {
+    fmt::println(ostrm_p, fmt, JWFMT_ARGS(args_rr));
 }
 
 class string : public jwcxx::string {

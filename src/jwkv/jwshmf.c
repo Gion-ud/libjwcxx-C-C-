@@ -3,10 +3,8 @@
 #include <stdlib.h>
 #include <jw/align.h>
 #include <assert.h>
-#include <jw/fnv1a_hash.h>
+#include <jw/hash.h>
 #include <stdio.h>
-#include <corecrt.h>
-
 
 enum _JwErrorCode {
     JWE_NOERROR = JWSHMF_OK,

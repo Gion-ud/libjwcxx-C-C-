@@ -1,5 +1,6 @@
 #pragma once
 #include <jwstrm1/types.h>
+#include <jw/interface.h>
 
 
 // unsupported interface: return JWSTRM_ENOTSUP
@@ -7,7 +8,7 @@ namespace jwstrm {
 
 struct streambuf;
 
-struct _stream_common_iface {
+interface _stream_common_iface {
     virtual ~_stream_common_iface() noexcept = default;
     virtual int close() noexcept = 0;
     virtual int get_storage(
@@ -15,7 +16,7 @@ struct _stream_common_iface {
     ) const noexcept = 0;
 };
 
-struct _input_stream_only_iface {
+interface _input_stream_only_iface {
     virtual ~_input_stream_only_iface() noexcept = default;
 
     virtual int read(
@@ -36,7 +37,7 @@ struct _input_stream_only_iface {
     ) noexcept = 0; 
 };
 
-struct _output_stream_only_iface {
+interface _output_stream_only_iface {
     virtual ~_output_stream_only_iface() noexcept = default;
 
     virtual int write(
@@ -63,7 +64,7 @@ struct _output_stream_only_iface {
     virtual int sync() noexcept = 0;
 };
 
-struct input_stream_iface :
+interface input_stream_iface :
     public _stream_common_iface,
     public _input_stream_only_iface
 {
@@ -76,14 +77,14 @@ using input_stream_only_iface = _input_stream_only_iface;
 using output_stream_only_iface = _output_stream_only_iface;
 
 
-struct output_stream_iface :
+interface output_stream_iface :
     public _stream_common_iface,
     public _output_stream_only_iface
 {
     virtual ~output_stream_iface() noexcept = default;
 };
 
-struct stream_iface :
+interface stream_iface :
     public _stream_common_iface,
     public _input_stream_only_iface,
     public _output_stream_only_iface

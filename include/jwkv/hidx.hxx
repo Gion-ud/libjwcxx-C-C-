@@ -1,5 +1,8 @@
 #pragma once
 #include "hidx.h"
+#include <string.h>
+#include <jwcxx/strview.hxx>
+
 
 namespace jwkv {
 using hash32_t = jwkv_hash32_fn;
@@ -9,7 +12,7 @@ class hash_index : private jwkv_hash_index {
 public:
     using slot_t = jwkv_hidx_slot_t;
     using bucket_t = jwkv_hidx_bucket_t;
-    static constexpr hash32_t s_hash32_fn = &jw_fnv1a_hash32;
+    static constexpr hash32_t s_hash32_fn = &jwcxx::hash32;
     static constexpr size_t DEFAULT_BUCKETC = JWKV_HIDX_DEFAULT_BUCKETC;
 
     hash_index(
@@ -44,10 +47,26 @@ public:
     ) noexcept {
         return (!jwkv_hidx_insert(this, slot_p, key_p, key_size));
     }
+    bool insert(slot_t *slot_p, const jwcxx::buffer_view &key_ref) noexcept {
+        return (!jwkv_hidx_insert(this, slot_p, key_ref.data(), key_ref.length()));
+    }
+    template<typename _Ty>
+    bool insert(slot_t *slot_p, const _Ty &elem_ref) noexcept {
+        return (!jwkv_hidx_insert(this, slot_p, &elem_ref, sizeof(_Ty)));
+    }
+
 
     slot_t *find(const void *key_p, size_t key_size) noexcept {
         return (jwkv_hidx_find(this, key_p, key_size));
     }
+    slot_t *find(const jwcxx::buffer_view &key_ref) noexcept {
+        return (jwkv_hidx_find(this, key_ref.data(), key_ref.length()));
+    }
+    template<typename _Ty>
+    slot_t *find(const _Ty &elem_ref) noexcept {
+        return (jwkv_hidx_find(this, &elem_ref, sizeof(_Ty)));
+    }
+
 
     void erase(slot_t *slot_p) noexcept {
         jwkv_hidx_erase(this, slot_p);
@@ -55,10 +74,10 @@ public:
 
     struct bucket_iter_t : private jwkv_hidx_bucket_iter_t {
         explicit bucket_iter_t(const hash_index *hidx_p) noexcept :
-            jwkv_hidx_bucket_iter_t{
+            jwkv_hidx_bucket_iter_t ({
                 hidx_p->ht_bucket_arr,
                 hidx_p->ht_bucket_arr + hidx_p->ht_bucket_cnt
-            } {}
+            }) {}
 
         bucket_t *iter_next() noexcept {
             return JWKV_HIDX_BUCKET_ITER_NEXT(this);

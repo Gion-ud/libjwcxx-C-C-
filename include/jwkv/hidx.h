@@ -4,8 +4,7 @@
 extern "C" {
 #endif
 
-#include <stddef.h>
-#include <stdint.h>
+#include <jw/types.h>
 #include <jwkv/hash.h>
 #include <jw/panic.h>
 #include <jw/container_of.h>
@@ -55,15 +54,15 @@ typedef struct _jwkv_hidx_bucket_iter_t {
 #define JWKV_HIDX_BUCKET_CHAIN_HEAD(buc_p) ((buc_p)->bk_head_p)
 #define JWKV_HIDX_SLOT_NEXT(slot_p) ((slot_p)->hs_next_p)
 
-extern int jwkv_hidx_init(
+JW_EXPORT int jwkv_hidx_init(
     jwkv_hash_index    *hidx_p,
     size_t              bucketc,
     jwkv_hash32_fn      hash32_fn
 );
-extern void jwkv_hidx_cleanup(jwkv_hash_index *hidx_p);
+JW_EXPORT void jwkv_hidx_cleanup(jwkv_hash_index *hidx_p);
 
-extern void jwkv_hidx_lock(jwkv_hash_index *hidx_p);
-extern void jwkv_hidx_unlock(jwkv_hash_index *hidx_p);
+JW_EXPORT void jwkv_hidx_lock(jwkv_hash_index *hidx_p);
+JW_EXPORT void jwkv_hidx_unlock(jwkv_hash_index *hidx_p);
 
 /*
 extern int jwkv_hidx_slot_init(

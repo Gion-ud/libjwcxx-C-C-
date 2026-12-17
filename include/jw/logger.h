@@ -20,7 +20,9 @@
 #endif
 
 #define jw_logger_logfmt(fmt, ...) \
-    do { fprintf(stderr, JwLocFmt fmt "\n", JwLocArgs,## __VA_ARGS__); } while(0)
+    do {\
+        fflush(stderr);fprintf(stderr, JwLocFmt fmt "\n", JwLocArgs,## __VA_ARGS__);fflush(stderr);\
+    } while(0)
 
 #else
 #define jw_log_loc(msg)
@@ -39,6 +41,14 @@
 #define jw_log_fatal(fmt, ...) jw_logfmt(JWLOG_FATAL fmt,## __VA_ARGS__)
 #define jw_log_dbg(fmt, ...) jw_logfmt(JWLOG_DEBUG fmt,## __VA_ARGS__)
 
+#ifdef JWNOLOG_BEGIN
+#ifndef JWNOLOG
+#define JWNOLOG 
+#endif
+#endif
 
-
-
+#ifdef JWNOLOG_END
+#ifdef JWNOLOG
+#undef JWNOLOG
+#endif 
+#endif

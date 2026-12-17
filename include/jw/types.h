@@ -160,10 +160,12 @@ struct _jw_list_link_t {
 #ifdef __cplusplus
     #if __cplusplus < 201103L
         #define nullptr NULL
+        #define auto __auto_type
     #endif
 #else
     #if defined(__STDC_VERSION__) && __STDC_VERSION__ < 202311L
         #define nullptr NULL
+        #define auto __auto_type
     #endif
 #endif
 

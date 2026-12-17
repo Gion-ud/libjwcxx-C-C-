@@ -26,7 +26,7 @@ CC = gcc
 # C:/John_Wood/DevTools/w64devkit/bin/gcc
 CXX = g++
 
-all: $(DLL)/libjwkv.dll 
+all: $(DLL)/libjwcxx.dll 
 
 JWKV_SRC = $(SRC)/jwkv
 JWKV_BULID = $(BUILD)/jwkv
@@ -37,15 +37,26 @@ JWKV_OBJS := $(patsubst $(JWKV_SRC)/%.c, $(JWKV_BULID)/%.o, $(JWKV_SRCS))
 $(JWKV_BULID)/%.o: $(JWKV_SRC)/%.c | $(JWKV_BULID)
 	$(CC) -c -fPIC -o $@ $< $(CFLAGS) $(INCLUDE) $(CXX_INCLUDE) \
 		-fvisibility=hidden \
-		-DJWSTRM_BUILD_DLL
+		-DJW_BUILD_DLL
 
-$(DLL)/libjwkv.dll: $(JWKV_OBJS) | $(BIN)
+JWTREE_SRC = $(SRC)/jwtree
+JWTREE_BULID = $(BUILD)/jwtree
+
+JWTREE_SRCS := $(wildcard $(JWTREE_SRC)/*.c)
+JWTREE_OBJS := $(patsubst $(JWTREE_SRC)/%.c, $(JWTREE_BULID)/%.o, $(JWTREE_SRCS))
+
+$(JWTREE_BULID)/%.o: $(JWTREE_SRC)/%.c | $(JWTREE_BULID)
+	$(CC) -c -fPIC -o $@ $< $(CFLAGS) $(INCLUDE) $(CXX_INCLUDE) \
+		-fvisibility=hidden \
+		-DJW_BUILD_DLL
+
+$(DLL)/libjwcxx.dll: $(JWKV_OBJS) $(JWTREE_OBJS) | $(DLL)
 	$(CXX) -shared $^ -o $@ $(LDFLAGS) $(LDLIB) $(LD_C_LIBS) $(LD_CXX_LIBS) \
 		-Wl,--kill-at \
-		-Wl,--out-implib,$(LIB)/libjwkv.dll.a \
-		-Wl,--output-def,$(LIB)/libjwkv.dll.def
+		-Wl,--out-implib,$(LIB)/libjwcxx.dll.a \
+		-Wl,--output-def,$(LIB)/libjwcxx.dll.def
 
-$(JWKV_BULID):
+$(JWKV_BULID) $(JWTREE_BULID):
 	mkdir -p $@
 
 clean:
