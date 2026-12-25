@@ -2,6 +2,13 @@
 -Iinclude-win32
 -Isrc
 
+-Ijwcxx-core/include
+-Ijwcxx-utils/include
+-Ijwstrm-core/include
+
+
 -IC:/msys64/ucrt64/include
 -IC:/msys64/ucrt64/include/c++/15.2.0
 
+-DJWSTRM_BUILD_DLL
+-DJW_BUILD_DLL
