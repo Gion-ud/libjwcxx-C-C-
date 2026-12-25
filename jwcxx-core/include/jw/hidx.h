@@ -32,23 +32,26 @@ typedef struct _jw_hash_index {
     jw_hidx_bucket_t   *ht_bucket_arr;      // [0]
     size_t              ht_bucket_cnt;      // [1]
     size_t              ht_slot_cnt;        // [2]
-    jw_hash32_t         ht_hash32_fn;       // [3]
+    jw_hash32_fn_t      ht_hash32_fn;       // [3]
     pthread_mutex_t     ht_mutex;           // [4]
     int                 ht_mutex_is_init;   // [5]
 } jw_hash_index;
 
 typedef struct _jw_hidx_bucket_iter_t {
-    jw_hidx_bucket_t   *it_cur_p;
+    jw_hidx_bucket_t   *it_begin_p;
+    jw_hidx_bucket_t   *it_curr_p;
     jw_hidx_bucket_t   *it_end_p;   
 } jw_hidx_bucket_iter_t;
 
 #define JW_HIDX_MAKE_BUCKET_ITER(hidx_p) \
-    (jw_hidx_bucket_iter_t) { \
-        .it_cur_p = hidx_p->ht_bucket_arr, \
-        .it_end_p = hidx_p->ht_bucket_arr + hidx_p->ht_bucket_cnt \
+    { \
+        .it_begin_p = (hidx_p)->ht_bucket_arr, \
+        .it_curr_p  = (hidx_p)->ht_bucket_arr, \
+        .it_end_p   = (hidx_p)->ht_bucket_arr + hidx_p->ht_bucket_cnt \
     }
 
-#define JW_HIDX_BUCKET_ITER_NEXT(it_p) ((it_p)->it_cur_p++)
+#define JW_HIDX_BUCKET_ITER_BEGIN(it_p) ((it_p)->it_curr_p)
+#define JW_HIDX_BUCKET_ITER_NEXT(it_p) ((it_p)->it_curr_p++)
 #define JW_HIDX_BUCKET_ITER_END(it_p) ((it_p)->it_end_p)
 
 #define JW_HIDX_BUCKET_CHAIN_HEAD(buc_p) ((buc_p)->bk_head_p)
@@ -57,7 +60,7 @@ typedef struct _jw_hidx_bucket_iter_t {
 JW_EXPORT int jw_hidx_init(
     jw_hash_index  *hidx_p,
     size_t          bucketc,
-    jw_hash32_t     hash32_fn
+    jw_hash32_fn_t  hash32_fn
 );
 JW_EXPORT void jw_hidx_cleanup(jw_hash_index *hidx_p);
 
@@ -76,19 +79,19 @@ extern int jw_hidx_link_slot(jw_hidx_slot_t *slot_p);
 extern void jw_hidx_unlink_slot(jw_hidx_slot_t *slot_p);
 */
 
-extern int jw_hidx_rehash(jw_hash_index *hidx_p, size_t new_bucketc);
-extern int jw_hidx_insert(
+JW_EXPORT int jw_hidx_rehash(jw_hash_index *hidx_p, size_t new_bucketc);
+JW_EXPORT int jw_hidx_insert(
     jw_hash_index  *hidx_p,
     jw_hidx_slot_t *slot_p,
     const void     *key_p,
     size_t          key_size
 );
-extern jw_hidx_slot_t *jw_hidx_find(
+JW_EXPORT jw_hidx_slot_t *jw_hidx_find(
     jw_hash_index  *hidx_p,
     const void     *key_p,
     size_t          key_size
 );
-extern void jw_hidx_erase(
+JW_EXPORT void jw_hidx_erase(
     jw_hash_index  *hidx_p,
     jw_hidx_slot_t *slot_p
 );

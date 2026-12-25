@@ -14,6 +14,10 @@ EXPORTS
     jw_fnv1a_hash32 @13
     jw_fnv1a_hash64 @14
     jw_hidx_cleanup @15
-    jw_hidx_init @16
-    jw_hidx_lock @17
-    jw_hidx_unlock @18
+    jw_hidx_erase @16
+    jw_hidx_find @17
+    jw_hidx_init @18
+    jw_hidx_insert @19
+    jw_hidx_lock @20
+    jw_hidx_rehash @21
+    jw_hidx_unlock @22

@@ -7,7 +7,7 @@
 JW_EXPORT int jw_hidx_init(
     jw_hash_index  *hidx_p,
     size_t          bucketc,
-    jw_hash32_t     hash32_fn
+    jw_hash32_fn_t     hash32_fn
 ) {
     JW_PANIC_IF(!hidx_p || !hash32_fn);
     memset(hidx_p, 0, sizeof(*hidx_p));
@@ -124,7 +124,7 @@ int jw_hidx_rehash(jw_hash_index *hidx_p, size_t new_bucketc) {
 
 static void _jw_hidx_slot_init(
     jw_hidx_slot_t     *slot_p,
-    jw_hash32_t         hash32,
+    jw_hash32_fn_t      hash32,
     const void         *key_p,
     size_t              key_size
 ) {
