@@ -18,6 +18,9 @@ EXPORTS
     jw_hidx_find @17
     jw_hidx_init @18
     jw_hidx_insert @19
-    jw_hidx_lock @20
-    jw_hidx_rehash @21
-    jw_hidx_unlock @22
+    jw_hidx_iter_init @20
+    jw_hidx_iter_next @21
+    jw_hidx_iter_reset @22
+    jw_hidx_lock @23
+    jw_hidx_rehash @24
+    jw_hidx_unlock @25

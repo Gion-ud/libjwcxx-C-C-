@@ -217,3 +217,39 @@ void jw_hidx_erase(
     _jw_hidx_slot_cleanup(slot_p);
 }
 
+void jw_hidx_iter_init(jw_hidx_iter_t *itp, jw_hidx_t *htp) JW_NOEXCEPT {
+    JW_PANIC_IF(!itp || !htp);
+    itp->it_hidx_p  = htp;
+    itp->it_bucit   = jw_hidx_bucarr_begin(itp->it_hidx_p) - 1;
+    itp->it_slotit  = nullptr;
+}
+
+void jw_hidx_iter_reset(jw_hidx_iter_t *itp) JW_NOEXCEPT {
+    JW_PANIC_IF(!itp);
+    itp->it_bucit   = jw_hidx_bucarr_begin(itp->it_hidx_p) - 1;
+    itp->it_slotit  = nullptr;
+}
+
+jw_hidx_slot_iter_t jw_hidx_iter_next(jw_hidx_iter_t *itp) JW_NOEXCEPT {
+    JW_PANIC_IF(!itp);
+
+    if (!itp->it_slotit) {
+        if (itp->it_bucit == jw_hidx_bucarr_end(itp->it_hidx_p))
+            return nullptr;
+
+        while (1) {
+            if (++itp->it_bucit == jw_hidx_bucarr_end(itp->it_hidx_p))
+                return nullptr;
+
+            if (jw_hidx_bucket_chain_head(itp->it_bucit)) {
+                itp->it_slotit = jw_hidx_bucket_chain_head(itp->it_bucit);
+                break;
+            }
+        }
+    }
+
+    jw_hidx_slot_iter_t curr_it = itp->it_slotit;
+    itp->it_slotit = jw_hidx_slot_next(itp->it_slotit);
+    return curr_it;
+}
+

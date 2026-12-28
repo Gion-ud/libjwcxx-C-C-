@@ -135,39 +135,3 @@ struct _jw_list_link_t {
     jw_list_link_t *ll_prev_p;
     jw_list_link_t *ll_next_p;
 };
-
-#define JWCleanupType(T, cleanup_func) \
-    T __attribute__((cleanup(cleanup_func)))
-
-#if defined(_WIN32)
-    #if defined(JW_BUILD_DLL)
-        #define JW_EXPORT __attribute__((dllexport))
-    #else
-        #define JW_EXPORT __attribute__((dllimport))
-    #endif
-#elif defined(__GNUC__)
-    #define JW_EXPORT __attribute__((visibility("default")))
-#else
-    #define JW_EXPORT
-#endif
-
-#ifdef __cplusplus
-#define JW_NOEXCEPT noexcept
-#else
-#define JW_NOEXCEPT
-#endif
-
-#ifdef __cplusplus
-    #if __cplusplus < 201103L
-        #define nullptr NULL
-        #define auto __auto_type
-    #endif
-#else
-    #if defined(__STDC_VERSION__) && __STDC_VERSION__ < 202311L
-        #define nullptr NULL
-        #define auto __auto_type
-    #endif
-#endif
-
-
-

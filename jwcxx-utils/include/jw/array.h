@@ -7,7 +7,7 @@
 #endif
 
 
-#define JwCArrayIter(c_arr)  __typeof__(*c_arr)*
+#define JW_C_ARRAY_ITER(c_arr)  __typeof__(*c_arr)*
 #define jw_c_array_length(c_arr)  (sizeof(c_arr) / sizeof(*(c_arr)))
 #define jw_c_array_begin(c_arr) (c_arr)
 #define jw_c_array_end(c_arr) ((c_arr) + jw_c_array_length(c_arr))
@@ -56,13 +56,6 @@ struct __jw_dynarr_header {
 })
 
 #define jw_array_get_header(arrp) ((__jw_array_header*)(arrp) - 1)
-#define jw_array_length(arrp) (*jw_array_get_header(arrp))
-#define jw_array_copy(dest_arr, src_arr, count)                 \
-    do {                                                        \
-        __typeof__(*(dest_arr)) *__tmp_p = (src_arr);           \
-        (void)__tmp_p;                                          \
-        memcpy(dest_arr, src_arr, (count) * sizeof(*(src_arr)));\
-    } while(0)
 
 #define jw_dealloc_array(ptr, count)    \
     do {                                \
@@ -71,12 +64,15 @@ struct __jw_dynarr_header {
         free(jw_array_get_header(ptr)); \
     } while(0)
 
+#define jw_array_length(arrp) (*jw_array_get_header(arrp))
+#define jw_array_copy(dest_arr, src_arr, count)                 \
+    do {                                                        \
+        __typeof__(*(dest_arr)) *__tmp_p = (src_arr);           \
+        (void)__tmp_p;                                          \
+        memcpy(dest_arr, src_arr, (count) * sizeof(*(src_arr)));\
+    } while(0)
+
+
 #define jw_array_new(T, count) jw_alloc_array(T, count)
 #define jw_array_free(ptr, count) jw_dealloc_array(ptr, count)
-
-
-
-
-
-
 

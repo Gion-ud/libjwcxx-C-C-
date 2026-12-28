@@ -5,6 +5,8 @@ extern "C" {
 #endif
 
 #include <jw/types.h>
+#include <jw/compiler.h>
+
 
 typedef struct _jw_bstidx_link_t jw_bstidx_link_t;
 struct _jw_bstidx_link_t {

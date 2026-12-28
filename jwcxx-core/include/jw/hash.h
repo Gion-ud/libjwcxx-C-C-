@@ -1,5 +1,6 @@
 #pragma once
 #include <jw/types.h>
+#include <jw/compiler.h>
 
 JW_EXPORT jw_u64 jw_fnv1a_hash64(const void* key, jw_size_t len) JW_NOEXCEPT;
 JW_EXPORT jw_u32 jw_fnv1a_hash32(const void* key, jw_size_t len) JW_NOEXCEPT;
