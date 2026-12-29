@@ -1,5 +1,5 @@
 #pragma once
-
+#define LIBJWCXX_TYPEIDOF_USE_TEMPLATE
 #include <atomic>
 #include <jwobj/objbase.h>
 

@@ -47,7 +47,7 @@ libjwcxx_iface_get_destroy_dtor(void *ptr) JW_NOEXCEPT {
 #define jw_iface_get_destroy_fn libjwcxx_iface_get_destroy_dtor
 
 
-#ifdef __cplusplus
+#if defined(__cplusplus) && !defined(LIBJWCXX_C_INTERFACE_IMPL)
 
 #define LIBJWCXX_INTERFACE_DECL_DTOR(iface_name) \
     virtual ~iface_name() JW_NOEXCEPT = default;\

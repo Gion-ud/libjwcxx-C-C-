@@ -10,23 +10,20 @@ namespace jwcxx {
 
 struct _type_entry : type_info, jwcxx::hidx_slot_t, jwcxx::list_link {
     type_id_t   ti_id   = 0UL;
-    uintptr_t   ti_ctx  = 0UL;
     char        ti_name[];
 
     _type_entry(
         const char *name,
         size_t      name_len,
-        type_id_t   id,
-        uintptr_t   ctx
+        type_id_t   id
     ) noexcept :
         type_info(),
         jwcxx::hidx_slot_t(),
         jwcxx::list_link(),
-        ti_id(id),
-        ti_ctx(ctx)
+        ti_id(id)
     {
         memcpy(ti_name, name, name_len);
-        ti_name[name_len] = '\0';
+        ti_name[name_len] = '\0';        
     }
 
     ~_type_entry() noexcept = default;
@@ -44,11 +41,7 @@ struct _type_entry : type_info, jwcxx::hidx_slot_t, jwcxx::list_link {
         );
     }
 
-    static _type_entry *create(
-        const char *name,
-        type_id_t   id,
-        uintptr_t   ctx
-    ) noexcept {
+    static _type_entry *create(const char *name, type_id_t id) noexcept {
         size_t name_len = strlen(name);
         auto *mem = ::operator new(
             sizeof(_type_entry) + name_len + 1,
@@ -56,7 +49,7 @@ struct _type_entry : type_info, jwcxx::hidx_slot_t, jwcxx::list_link {
         );
         if (!mem) return nullptr;
 
-        return ::new (mem) _type_entry(name, name_len, id, ctx);
+        return ::new (mem) _type_entry(name, name_len, id);
     }
 
     void destroy() noexcept { ::delete(this); }
@@ -164,8 +157,7 @@ struct _registry_impl : type_registry {
     // int register_type(const char *name, type_id_t id) noexcept override
     const type_info *add_type(
         const char *name,
-        type_id_t   id,
-        uintptr_t   ctx
+        type_id_t   id
     ) noexcept override {
         lock_guard guard(this);
         if (!guard.is_locked()) return nullptr; // JWOBJREG_ELOCK
@@ -174,7 +166,7 @@ struct _registry_impl : type_registry {
         if (eslotp)
             return _get_tent_from_slot(eslotp); // JWOBJREG_EEXIST
 
-        auto *entp = _type_entry::create(name, id, ctx);
+        auto *entp = _type_entry::create(name, id);
         if (!entp) return nullptr; // JWOBJREG_ENOMEM
 
         if (!m_hidx.insert(

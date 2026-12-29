@@ -26,8 +26,7 @@ JW_DECL_INTERFACE(jwcxx_typereg_iface_t) {
     JW_IFACE_DTOR(jwcxx_typereg_iface_t)
     JW_IFACE_METHOD(add_type, const libjwcxx_rtti_t *, 
         const char     *name,
-        jw_typeid_t     id,
-        uintptr_t       ctx
+        jw_typeid_t     id
     )
     JW_IFACE_METHOD(del_type, int, jw_typeid_t id)
     JW_IFACE_METHOD(lookup, const libjwcxx_rtti_t *, jw_typeid_t id)

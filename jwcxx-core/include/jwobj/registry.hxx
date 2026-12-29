@@ -44,7 +44,7 @@ inline tpreg_handle create_type_registry() noexcept {
 
 #define jwcxx_register_type(regp, Type) ({\
     const jwcxx::type_info *__tip = \
-        (regp)->add_type(#Type, jw_typeid_of(Type), 0);\
+        (regp)->add_type(#Type, jw_typeid_of(Type));\
     __tip;\
 })
 
