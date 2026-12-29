@@ -168,6 +168,7 @@ public:
 };
 
 using hidx_t = _hash_index;
+using hash_index = _hash_index;
 
 struct hidx_iter_t : private jw_hidx_iter_t {
     hidx_iter_t(hidx_t *hidx_p) noexcept : jw_hidx_iter_t() {

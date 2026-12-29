@@ -22,7 +22,8 @@ CompileFlags:
         #- -x c++
 
 InlayHints:
-    ParameterNames: No
+    Enabled: No
+    DeducedTypes: No
 
 Completion:
     HeaderInsertion: Never

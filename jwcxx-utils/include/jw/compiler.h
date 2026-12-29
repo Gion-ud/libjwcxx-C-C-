@@ -64,4 +64,6 @@
 #define JW_INLINE inline
 #define JW_STATIC static
 #define JW_EXTERN extern
+#define JW_ALWAYS_INLINE __attribute__((always_inline))
+#define JW_MAYBE_UNUSED __attribute__((unused))
 

@@ -20,9 +20,9 @@ namespace jwfmt {
 
 template<typename _DestBuf, typename... _Args>
 int _format_to_impl(
-    _DestBuf           *dest_bufp,
-    fmt::string_view    fmt,
-    _Args             &&...args_rr
+    _DestBuf                       *dest_bufp,
+    fmt::format_string<_Args...>    fmt,
+    _Args                         &&...args_rr
 ) noexcept {
     if (!dest_bufp) return -1;
 
@@ -77,9 +77,9 @@ inline int _print_impl(
 
 template<typename _JwStrm, typename... _Args>
 inline int _println_impl(
-    _JwStrm            *osp,    
-    fmt::string_view    fmt,
-    _Args             &&...args_rr
+    _JwStrm                        *osp,    
+    fmt::format_string<_Args...>    fmt,
+    _Args                         &&...args_rr
 ) noexcept {
     if (!osp) return -1;
 
@@ -142,7 +142,7 @@ inline int strm_println(
 
 inline void flush() noexcept {
 #if _JWFMT_HAS_LIBJWSTRM
-    _println_impl(jwstrm::cout, fmt, JWFMT_ARGS(args_rr));
+    jwstrm::cout->flush();
 #endif // _JWFMT_HAS_LIBJWSTRM
 }
 
