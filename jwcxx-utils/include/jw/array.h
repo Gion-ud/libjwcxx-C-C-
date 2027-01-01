@@ -6,7 +6,6 @@
 #define __auto_type auto
 #endif
 
-
 #define JW_C_ARRAY_ITER(c_arr)  __typeof__(*c_arr)*
 #define jw_c_array_length(c_arr)  (sizeof(c_arr) / sizeof(*(c_arr)))
 #define jw_c_array_begin(c_arr) (c_arr)
@@ -23,11 +22,6 @@ struct __jw_array_header {
 //  Type        ah_payload[];
 };
 
-struct __jw_dynarr_header {
-    jw_size_t   ah_count;
-    jw_size_t   ah_capacity;
-//  Type        ah_payload[];
-};
 
 #define jw_array_view_type(T) __jw_array_view_type_##T
 

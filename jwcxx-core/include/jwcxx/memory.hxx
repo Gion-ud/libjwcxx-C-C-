@@ -8,7 +8,7 @@
 namespace jwcxx {
 
 template<typename _Type>
-struct jw_deleter {
+struct _DefaultDeleter {
     void operator()(_Type *p) const noexcept {
         if (p) {
             p->~_Type();
@@ -17,24 +17,22 @@ struct jw_deleter {
     }
 };
 
-template<typename _Type>
-using unique_ptr = typename std::unique_ptr<_Type, jw_deleter<_Type>>;
+template<typename _Type, typename _Deleter = _DefaultDeleter<_Type>>
+using unique_ptr = typename std::unique_ptr<_Type, _Deleter>;
 
 struct HeapMemoryDeleter {
     void operator()(void *p) const noexcept {
-        if (p) {
-            allocator<void>::operator delete(p);
-        }
+        if (p) std::free(p);
     }
 };
 using HeapMemoryHandle = typename std::unique_ptr<void, HeapMemoryDeleter>;
 
 
 template<typename _Type, typename... _Args>
-inline typename std::enable_if<
-    !std::is_array<_Type>::value,
+inline typename std::enable_if_t<
+    !std::is_array_v<_Type>,
     unique_ptr<_Type>
->::type make_unique(_Args &&...args_rr) noexcept {
+> make_unique(_Args &&...args_rr) noexcept {
     allocator<_Type> alloc;
     _Type *ptr = alloc.allocate(1u);
     if (!ptr) return nullptr;
@@ -42,8 +40,7 @@ inline typename std::enable_if<
 }
 
 inline HeapMemoryHandle make_unique_heap_memory(size_t size) noexcept {
-    allocator<char> alloc;
-    return HeapMemoryHandle(alloc.allocate(size));
+    return HeapMemoryHandle(std::malloc(size));
 }
 
 template<size_t _Size, size_t _Align>
@@ -60,6 +57,7 @@ public:
     template<typename _Ty, typename... _Args>
     _Ty *construct(_Args &&...args_rr) noexcept {
         static_assert(sizeof(_Ty) <= _Size, "");
+        static_assert(alignof(_Ty) <= _Align, "");
         return ::new (m_buf) _Ty(std::forward<_Args>(args_rr)...);
     }
 
@@ -78,14 +76,5 @@ template<typename _Type>
 constexpr auto make_storage() noexcept {
     return storage<sizeof(_Type), alignof(_Type)>();
 }
-
-template<typename _Ty>
-struct destroy_only_deleter {
-    void operator()(_Ty *p) const noexcept {
-        if (p) p->~_Ty();
-    }
-};
-template<typename _Ty>
-using destroy_only_unique_ptr = std::unique_ptr<_Ty, destroy_only_deleter<_Ty>>;
 
 }

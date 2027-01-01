@@ -9,15 +9,16 @@ CompileFlags:
         - -fno-rtti
         - -fno-strict-aliasing
         - -Iinclude
+        - -Iinclude-win32
         - -Isrc
-        - -I/usr/include
-        - -I/usr/local/include
+        - -IC:/msys64/ucrt64/include
+        - -IC:/msys64/ucrt64/include/c++/15.2.0
         - -Llib
         - -lstdc++
         - -lgcc
         - -lgcc_s
         - -D_DEBUG
-        - -D_POSIX_C_SOURCE=200809L
+        - --target=x86_64-w64-windows-gnu
         #- -x c++
 
 InlayHints:

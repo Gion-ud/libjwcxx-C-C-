@@ -82,24 +82,14 @@ typedef jw_ullong   ullong;
 #endif
 
 typedef struct _jw_bufhdr_t {
-    jw_size_t  b_length;
-    jw_byte    b_data[];
-} jw_bufhdr_t;
-
-typedef struct _jw_strhdr_t {
-    jw_size_t  s_length;
-    jw_byte    s_data[];
-} jw_strhdr_t;
+    jw_size_t  buf_length;
+    jw_char    buf_data[];
+} jw_bufhdr_t, jw_strhdr_t;
 
 typedef struct _jw_bufview_t {
-    const jw_byte  *bv_data;
-    jw_size_t       bv_length;
-} jw_bufview_t;
-
-typedef struct _jw_strview_t {
-    const jw_char  *sv_data;
-    jw_size_t       sv_length;
-} jw_strview_t;
+    const jw_char  *buf_data;
+    jw_size_t       buf_length;
+} jw_bufview_t, jw_strview_t;
 
 typedef struct _jw_memblock_t {
     void       *mb_addr;
@@ -107,26 +97,18 @@ typedef struct _jw_memblock_t {
 } jw_memblock_t;
 
 typedef struct _jw_bufobj_t {
-    jw_byte    *b_data;
-    jw_size_t   b_length;
-    jw_size_t   b_capacity;
-} jw_bufobj_t, jw_buffer_t;
-
-typedef struct _jw_strobj_t {
-    jw_byte    *b_data;
-    jw_size_t   b_length;
-    jw_size_t   b_capacity;
-} jw_strobj_t, jw_string_t;
+    jw_char    *buf_data;
+    jw_size_t   buf_length;
+    jw_size_t   buf_capacity;
+} jw_bufobj_t, jw_buffer_t, jw_strobj_t, jw_string_t;
 
 typedef struct _jw_buf_slice_t {
-    jw_byte    *b_data;
-    jw_size_t   b_length;
+    jw_byte    *buf_data;
+    jw_size_t   buf_length;
 } jw_buf_slice_t;
 
-typedef jw_bufhdr_t jw_buffer_header, jw_byte_string;
-typedef jw_strhdr_t jw_string_header;
-typedef jw_bufview_t jw_buffer_view;
-typedef jw_strview_t jw_string_view;
+typedef jw_bufhdr_t jw_buffer_header, jw_byte_string, jw_string_header;
+typedef jw_bufview_t jw_buffer_view, jw_string_view;
 typedef jw_bufobj_t jw_dynbuf_t, jw_fixedbuf_t,
     jw_dynamic_buffer, jw_fixed_buffer, jw_buffer_object;
 

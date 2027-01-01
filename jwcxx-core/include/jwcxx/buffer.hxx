@@ -1,5 +1,5 @@
 #pragma once
-#define _JWBUF_IMPL
+#define _JWBUF_INCLUDE_IMPL
 #include <jw/buffer.h>
 #include <jwcxx/bufview.hxx>
 #include <jwcxx/strview.hxx>
@@ -14,9 +14,9 @@ public:
     _buffer_base(const _buffer_base &) = delete;
     _buffer_base &operator=(const _buffer_base &) = delete;
     _buffer_base(_buffer_base &&other_rr) : jw_bufobj_t{other_rr} {
-        this->b_data        = nullptr;
-        this->b_length      = 0UL;
-        this->b_capacity    = 0UL;
+        this->buf_data      = nullptr;
+        this->buf_length    = 0UL;
+        this->buf_capacity  = 0UL;
     }
 
     jw_bufobj_t *_get_impl() noexcept { return this; }
@@ -26,10 +26,10 @@ public:
     virtual bool truncate(size_t length) noexcept = 0;
     virtual bool append(const void *src_p, size_t src_len) noexcept = 0;
 
-    jw_char *data() noexcept { return reinterpret_cast<jw_char*>(this->b_data); }
-    const jw_char *data() const noexcept { return reinterpret_cast<jw_char*>(this->b_data); }
-    size_t length() const noexcept { return this->b_length; }
-    size_t capacity() const noexcept { return this->b_capacity; }
+    jw_char *data() noexcept { return this->buf_data; }
+    const jw_char *data() const noexcept { return this->buf_data; }
+    size_t length() const noexcept { return this->buf_length; }
+    size_t capacity() const noexcept { return this->buf_capacity; }
 
     jw_char *begin() noexcept { return this->data(); }
     const jw_char *begin() const noexcept { return this->data(); }
@@ -39,20 +39,21 @@ public:
     bool append(const buffer_view &bv_r) noexcept {
         return this->append(bv_r.data(), bv_r.length());
     }
-    bool append(const string_view &sv_r) noexcept {
-        return this->append(sv_r.data(), sv_r.length());
-    }
+
     bool putc(int ch) noexcept { return this->append(&ch, 1); }
 
     int popc() noexcept {
         if (!this->length()) return -1;
         int ch = *(this->end() - 1);
-        --this->b_length;
+        --this->buf_length;
         return ch;
     }
 
-    buffer_view get_view() const noexcept { return buffer_view(this->data(), this->length()); }
-    void reset() noexcept { this->b_length = 0UL; }
+    buffer_view get_view() const noexcept {
+        return buffer_view(this->data(), this->length());
+    }
+
+    void reset() noexcept { this->buf_length = 0UL; }
 
     int _buf_vprintf(const char *fmt, va_list args) noexcept {
         va_list _args;
@@ -114,5 +115,19 @@ public:
 };
 using dyn_buffer = dynbuf;
 using fixed_buffer = fixedbuf;
+
+template<typename _Ty>
+struct is_buffer {
+    static constexpr const bool value = false;
+};
+
+template<typename _Ty>
+constexpr const auto is_buffer_v = is_buffer<_Ty>::value;
+
+template<>
+struct is_buffer<_buffer_base> {
+    static constexpr const bool value = true;
+};
+
 
 }

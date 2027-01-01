@@ -1,32 +1,8 @@
 #pragma once
-#include <jw/fileio.h>
-#include <utility>
-#include <new>
+
+#include <jwcxx/io_cfile.hxx>
 
 namespace jwcxx {
-
-using fileno_t = jw_file_desc_t;
-struct FileDescHandle {
-private:
-    fileno_t    m_fd    = JW_INVAL_FILENO;
-public:
-    bool is_open() const noexcept { return (m_fd != JW_INVAL_FILENO); }
-    bool open(const char *filename, int oflag) noexcept {
-        if (this->is_open()) return false;
-        m_fd = jw_open_file(filename, oflag);
-        return (m_fd != JW_INVAL_FILENO);
-    }
-    bool close() noexcept {
-        return (!is_open()) ? false : (!jw_close_file(m_fd));
-    }
-    off_t filesize() const noexcept { return jw_file_size_fd(m_fd); }
-    fileno_t get() noexcept { return m_fd; }
-    FileDescHandle() noexcept {}
-    FileDescHandle(const char *filename, int oflag) noexcept { this->open(filename, oflag); }
-    ~FileDescHandle() noexcept { this->close(); }
-    FileDescHandle(const FileDescHandle &) = delete;
-    FileDescHandle &operator=(const FileDescHandle &) = delete;
-};
 
 struct MmapHandle : private ::jw_mmap_handle {
 private:
@@ -43,8 +19,9 @@ public:
         m_is_open = (!rc);
     }
     ~MmapHandle() noexcept { jw_munmap(this); m_is_open = false; }
-    MmapHandle(const MmapHandle &) = delete;
-    MmapHandle &operator=(const MmapHandle &) = delete;
+
+    JW_DISABLE_COPY_AND_ASSIGN(MmapHandle)    
+
     void *addr() noexcept { return this->mb_addr; }
     const void *addr() const noexcept { return this->mb_addr; }
     uint8_t *base_ptr() noexcept { return static_cast<uint8_t*>(this->mb_addr); }
@@ -79,8 +56,8 @@ public:
         this->open(filename, oflags, prot);
     }
     ~FileMapper() noexcept { this->close(); }
-    FileMapper(const FileMapper &) = delete;
-    FileMapper &operator=(const FileMapper &) = delete;
+    JW_DISABLE_COPY_AND_ASSIGN(FileMapper)
+
     FileMapper(FileMapper &&other_rr) noexcept :
         jw_file_mapper_t{ other_rr.mf_fd, other_rr.mf_addr, other_rr.mf_size },
         m_is_open(other_rr.m_is_open)
@@ -91,10 +68,7 @@ public:
         other_rr.m_is_open  = false;
     }
 
-    FileMapper &operator=(FileMapper &&other_rr) noexcept {
-        this->~FileMapper();
-        return *::new (this) FileMapper(std::move(other_rr));
-    }
+    FileMapper &operator=(FileMapper &&other_rr) = delete;
 
     bool is_open() const noexcept { return m_is_open; }
     fileno_t fileno() const noexcept { return this->mf_fd; }
