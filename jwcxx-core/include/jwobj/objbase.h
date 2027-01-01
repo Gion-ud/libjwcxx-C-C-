@@ -16,20 +16,20 @@ using type_id_t = jw_typeid_t;
 #endif
 
 #define JW_REG_STATIC_TYPEID(Type) \
-JW_STATIC jw_typeid_t __jw_typeid_of_##Type() JW_NOEXCEPT {\
+JW_STATIC jw_typeid_t __jw_gen_typeid_##Type() JW_NOEXCEPT {\
     static jw_byte _ch; \
     return (jw_typeid_t)(&_ch); \
 }
 
 
 #if defined(__cplusplus) && !defined(LIBJWCXX_USE_MANUAL_TYPEID)
-#define jw_typeid_of(Type) jwcxx::__typeid_of<Type>()
+#define jw_typeid_of(Type) jwcxx::__gen_typeid<Type>()
 
 extern "C++" {
 namespace jwcxx {
 
 template<typename _Ty>
-inline type_id_t __typeid_of() noexcept {
+inline type_id_t __gen_typeid() noexcept {
     static jw_byte _ch;
     return reinterpret_cast<type_id_t>(&_ch);
 }
@@ -38,9 +38,8 @@ inline type_id_t __typeid_of() noexcept {
 }
 #else
 
-#define jw_typeid_of(Type) __jw_typeid_of_##Type()
+#define jw_typeid_of(Type) JW_TID_##Type
 #endif
-
 
 LIBJWCXX_DECL_INTERFACE(jw_refcounted_iface) {
     LIBJWCXX_INTERFACE_DECL_DTOR(jw_refcounted_iface)

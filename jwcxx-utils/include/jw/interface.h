@@ -50,7 +50,9 @@ libjwcxx_iface_get_destroy_dtor(void *ptr) JW_NOEXCEPT {
 #if defined(__cplusplus) && !defined(LIBJWCXX_C_INTERFACE_IMPL)
 
 #define LIBJWCXX_INTERFACE_DECL_DTOR(iface_name) \
-    virtual ~iface_name() JW_NOEXCEPT = default;\
+    virtual ~iface_name() JW_NOEXCEPT = default;
+
+#define LIBJWCXX_INTERFACE_DECL_OPDEL \
     static void operator delete(void *ptr) JW_NOEXCEPT {\
         auto destroy = libjwcxx_iface_get_destroy_dtor(ptr);\
         destroy(ptr);\
@@ -63,9 +65,12 @@ libjwcxx_iface_get_destroy_dtor(void *ptr) JW_NOEXCEPT {
     struct iface_name
 
 #else // __cplusplus
+
 #define LIBJWCXX_INTERFACE_DECL_DTOR(iface_name) \
     void (*_cleanup)(void *_this) JW_NOEXCEPT;\
     void (*_destroy)(void *_this) JW_NOEXCEPT;\
+
+#define LIBJWCXX_INTERFACE_DECL_OPDEL
 
 #define LIBJWCXX_INTERFACE_DECL_METHOD(method_name, ret_type, ...) \
     ret_type (*method_name)(void *_this,## __VA_ARGS__) JW_NOEXCEPT;
