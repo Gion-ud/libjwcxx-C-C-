@@ -42,7 +42,6 @@ inline type_id_t __gen_typeid() noexcept {
 #endif
 
 LIBJWCXX_DECL_INTERFACE(jw_refcounted_iface) {
-    LIBJWCXX_INTERFACE_DECL_DTOR(jw_refcounted_iface)
     LIBJWCXX_INTERFACE_DECL_METHOD(add_ref, int)
     LIBJWCXX_INTERFACE_DECL_METHOD(release, int)
     LIBJWCXX_INTERFACE_DECL_METHOD(query_interface, int,
@@ -52,12 +51,15 @@ LIBJWCXX_DECL_INTERFACE(jw_refcounted_iface) {
 };
 
 LIBJWCXX_DECL_INTERFACE(jw_objbase_iface) {
-    LIBJWCXX_INTERFACE_DECL_DTOR(jw_objbase_iface)
     LIBJWCXX_INTERFACE_DECL_METHOD(destroy, int)
     LIBJWCXX_INTERFACE_DECL_METHOD(query_interface, int,
         jw_typeid_t     type,
         void          **out_vobj_pp
     )
+};
+
+LIBJWCXX_DECL_INTERFACE(jw_vdtor_iface) {
+    LIBJWCXX_INTERFACE_DECL_DTOR(jw_vdtor_iface)
 };
 
 
