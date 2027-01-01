@@ -1,6 +1,7 @@
 #include <jw/shmf.h>
 #include <string.h>
 #include <stdlib.h>
+#include <jw/types.h>
 #include <jw/align.h>
 #include <assert.h>
 #include <jw/hash.h>

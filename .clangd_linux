@@ -1,0 +1,29 @@
+CompileFlags:
+    Compiler: C:/msys64/ucrt64/bin/gcc.exe
+    Add:
+        #- -std=c++11
+        #- -std=c11
+        - -Wall
+        - -Wextra
+        - -fno-exceptions
+        - -fno-rtti
+        - -fno-strict-aliasing
+        - -Iinclude
+        - -Isrc
+        - -I/usr/include
+        - -I/usr/local/include
+        - -Llib
+        - -lstdc++
+        - -lgcc
+        - -lgcc_s
+        - -D_DEBUG
+        - -D_POSIX_C_SOURCE=200809L
+        #- -x c++
+
+InlayHints:
+    Enabled: No
+    DeducedTypes: No
+
+Completion:
+    HeaderInsertion: Never
+

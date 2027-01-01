@@ -1,0 +1,9 @@
+-I/usr/include
+-I/usr/local/include
+
+-Ijwcxx-core/include
+-Ijwcxx-utils/include
+-Ijwstrm-core/include
+
+-DJWSTRM_BUILD_DLL
+-DJW_BUILD_DLL
