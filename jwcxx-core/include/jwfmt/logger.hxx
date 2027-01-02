@@ -20,22 +20,13 @@
 #define JWFMT_LOGLOC_ARGS ""
 #endif
 
-#if _JWFMT_HAS_LIBJWSTRM
-#define jwfmt_logger_println(fmt, ...) \
+#define jwfmt_logfmt(fmt, ...) \
     do {\
-        jwstrm::cout->flush();\
-        jwfmt::strm_println(jwstrm::cerr, JWFMT_LOGLOC_FMT fmt, JWFMT_LOGLOC_ARGS,## __VA_ARGS__);\
-        jwstrm::cerr->flush();\
+        jwfmt::println(stderr, JWFMT_LOGLOC_FMT fmt, JWFMT_LOGLOC_ARGS,## __VA_ARGS__);\
     } while (0)
-#else
-#define jwfmt_logger_println(fmt, ...) \
-    do {\
-        jwfmt::cfile_println(stderr, JWFMT_LOGLOC_FMT fmt, JWFMT_LOGLOC_ARGS,## __VA_ARGS__);\
-    } while (0)
-#endif
 
 
-#define jwfmt_log jwfmt_logger_println
+#define jwfmt_log jwfmt_logfmt
 #define jwfmt_log_err(fmt, ...) jwfmt_log(JWFMT_LOGLEVEL_ERROR fmt,## __VA_ARGS__)
 #define jwfmt_log_info(fmt, ...) jwfmt_log(JWFMT_LOGLEVEL_INFO fmt,## __VA_ARGS__)
 #define jwfmt_log_trace(fmt, ...) jwfmt_log(JWFMT_LOGLEVEL_TRACE fmt,## __VA_ARGS__)

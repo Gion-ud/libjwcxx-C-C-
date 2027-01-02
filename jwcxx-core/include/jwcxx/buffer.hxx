@@ -117,17 +117,10 @@ using dyn_buffer = dynbuf;
 using fixed_buffer = fixedbuf;
 
 template<typename _Ty>
-struct is_buffer {
-    static constexpr const bool value = false;
-};
+struct is_buffer : std::is_base_of<_buffer_base, _Ty> {};
 
-template<typename _Ty>
-constexpr const auto is_buffer_v = is_buffer<_Ty>::value;
-
-template<>
-struct is_buffer<_buffer_base> {
-    static constexpr const bool value = true;
-};
+static_assert(is_buffer<fixedbuf>::value);
+static_assert(is_buffer<dynbuf>::value);
 
 
 }

@@ -7,33 +7,37 @@
 
 namespace jwcxx {
 
-template<
-    typename _Buffer,
-    typename = std::enable_if_t<
-        jwcxx::is_buffer_v<_Buffer> ||
-        std::is_base_of<jwcxx::buffer, _Buffer>::value,
-        bool
-    >
->
+template<typename _Buffer>
 struct _string_base_v2 : protected _Buffer {
+    static_assert(is_buffer<_Buffer>::value, "_Buffer must be a buffer");
 protected:
     _string_base_v2() noexcept : _Buffer() {};
     ~_string_base_v2() = default;
 public:
-    using buffer::data;
-    using buffer::putc;
-    using buffer::popc;
-    using buffer::begin;
-    using buffer::end;
-    using buffer::length;
-    using buffer::capacity;
-    using buffer::reserve;
-    using buffer::truncate;
-    using buffer::append;
-    using buffer::reset;
+    using buffer_type = _Buffer;
 
-    buffer *getbuf() noexcept { return this; }
-    const buffer *getbuf() const noexcept { return this; }
+    using buffer_type::data;
+    using buffer_type::putc;
+    using buffer_type::popc;
+    using buffer_type::begin;
+    using buffer_type::end;
+    using buffer_type::length;
+    using buffer_type::capacity;
+    using buffer_type::reserve;
+    using buffer_type::truncate;
+    using buffer_type::append;
+    using buffer_type::reset;
+
+    buffer_type *getbuf() noexcept { return this; }
+    const buffer_type *getbuf() const noexcept { return this; }
+
+    explicit operator buffer_type&() noexcept {
+        return *this->getbuf();
+    }
+
+    explicit operator const buffer_type&() const noexcept {
+        return *this->getbuf();
+    }
 
     const char *get_cstr() noexcept {
         if (!this->putc('\0')) return nullptr;
@@ -106,5 +110,20 @@ template<typename _Buffer>
 using _string_base = _string_base_v2<_Buffer>;
 
 using string = dyn_string_v2;
+
+template<typename _Ty, typename _Enable = void>
+struct is_string : std::false_type {};
+
+template<typename _Ty>
+struct is_string<
+    _Ty,
+    std::enable_if_t<
+        is_buffer<typename _Ty::buffer_type>::value &&
+        std::is_base_of<_string_base<typename _Ty::buffer_type>, _Ty>::value
+    >
+> : std::true_type {};
+
+static_assert(is_string<string>::value);
+
 
 }

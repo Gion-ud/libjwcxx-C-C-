@@ -56,12 +56,12 @@ JW_EXTERN int jw_dynbuf_append(
 #define jw_fixedbuf_length(bobj_p) (bobj_p)->buf_length
 #define jw_fixedbuf_capacity(bobj_p) (bobj_p)->buf_capacity
 #define jw_fixedbuf_data(bobj_p) (bobj_p)->buf_data
-#define jw_fixedbuf_reset(bobj_p) do { bobj_p->buf_length = 0UL; } while(0)
+#define jw_fixedbuf_reset(bobj_p) do { (bobj_p)->buf_length = 0UL; } while(0)
 
 #define jw_dynbuf_length(bobj_p) (bobj_p)->buf_length
 #define jw_dynbuf_capacity(bobj_p) (bobj_p)->buf_capacity
 #define jw_dynbuf_data(bobj_p) (bobj_p)->buf_data
-#define jw_dynbuf_reset(bobj_p) do { bobj_p->buf_length = 0UL; } while(0)
+#define jw_dynbuf_reset(bobj_p) do { (bobj_p)->buf_length = 0UL; } while(0)
 
 
 JW_EXTERN int _jw_buf_vprintf(
